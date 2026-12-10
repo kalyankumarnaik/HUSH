@@ -17,6 +17,7 @@ import {
   Video,
   X,
 } from "lucide-react";
+import { ReadDotsBadge } from "@/components/ReadDotsBadge";
 import { UserAvatar } from "@/components/UserAvatar";
 import { useHush } from "@/context/HushContext";
 import type { Conversation } from "@/types/hush";
@@ -221,10 +222,10 @@ export function ContextVaultDrawer({
                       {Icon ? (
                         <Icon className="h-3.5 w-3.5 shrink-0 text-slate-500" />
                       ) : (
-                        <span className="flex shrink-0 items-center gap-0.5" aria-hidden="true">
-                          <span className="h-2 w-2 rounded-full bg-red-500" />
-                          <span className="h-2 w-2 rounded-full bg-green-500" />
-                        </span>
+                        <ReadDotsBadge
+                          isRead={conversation.privacy.sendReadReceipts}
+                          size="sm"
+                        />
                       )}
                       <span className="truncate text-[12.5px] font-medium text-slate-800">
                         {ctrl.label}

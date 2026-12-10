@@ -117,6 +117,17 @@ export class HushRealtimeClient {
     const showTyping = conversation.privacy.sendTypingIndicators;
     const baseDelay = userMessage.silent ? 2400 : 1300;
 
+    if (conversation.privacy.sendReadReceipts) {
+      const readTimer = window.setTimeout(() => {
+        this.emit({
+          type: "read:receipt",
+          conversationId: conversation.id,
+          readerId: responderId,
+        });
+      }, 650);
+      this.pendingTimers.push(readTimer);
+    }
+
     if (showTyping) {
       const typingTimer = window.setTimeout(() => {
         this.emit({

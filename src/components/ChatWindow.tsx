@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { InlineMicroCards } from "@/components/InlineMicroCards";
 import { MarkdownText } from "@/components/MarkdownText";
+import { ReadDotsBadge } from "@/components/ReadDotsBadge";
 import { UserAvatar } from "@/components/UserAvatar";
 import { useHush } from "@/context/HushContext";
 import { resolveChatBackgroundStyle } from "@/lib/chatBackgrounds";
@@ -83,6 +84,7 @@ export function ChatWindow({
     setSafetyVerified,
     expireRoomNow,
     markConversationRead,
+    toggleMessageRead,
   } = useHush();
 
   const [activeThreadMessageId, setActiveThreadMessageId] = useState<string | null>(null);
@@ -379,10 +381,7 @@ export function ChatWindow({
                 onClick={() => markConversationRead(selectedConversation.id)}
                 className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-white px-2.5 py-0.5 text-[11.5px] font-medium text-slate-700 transition-colors hover:bg-blue-50"
               >
-                <span className="flex items-center gap-0.5" aria-hidden="true">
-                  <span className="h-2 w-2 rounded-full bg-red-500" />
-                  <span className="h-2 w-2 rounded-full bg-green-500" />
-                </span>
+                <ReadDotsBadge isRead={unreadCount === 0} size="sm" />
                 <span>Mark read</span>
               </button>
             </div>
@@ -580,35 +579,35 @@ export function ChatWindow({
                               </span>
                             )}
                             <span>{formatShortTime(msg.createdAt)}</span>
-                            {isMine &&
-                              !isScheduled &&
-                              (selectedConversation.privacy.sendReadReceipts ? (
-                                msg.status === "read" ? (
-                                  <span
-                                    title="Read"
-                                    className="inline-flex items-center gap-0.5"
-                                  >
-                                    <span className="h-2 w-2 rounded-full bg-green-500" />
-                                    <span className="h-2 w-2 rounded-full bg-green-500" />
-                                  </span>
-                                ) : (
-                                  <span
-                                    title="Delivered (unread)"
-                                    className="inline-flex items-center gap-0.5"
-                                  >
-                                    <span className="h-2 w-2 rounded-full bg-red-500" />
-                                    <span className="h-2 w-2 rounded-full bg-green-500/40" />
-                                  </span>
-                                )
-                              ) : (
-                                <span
-                                  title="Delivered (read receipts off)"
-                                  className="inline-flex items-center gap-0.5"
-                                >
-                                  <span className="h-2 w-2 rounded-full bg-red-400" />
-                                  <span className="h-2 w-2 rounded-full bg-slate-300" />
-                                </span>
-                              ))}
+                            {!isScheduled && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  toggleMessageRead(selectedConversation.id, msg.id)
+                                }
+                                title={
+                                  isMine
+                                    ? selectedConversation.privacy.sendReadReceipts &&
+                                      msg.status === "read"
+                                      ? "Read (click to toggle)"
+                                      : "Unread / delivered (click to mark read)"
+                                    : !msg.unread
+                                      ? "Read (click to mark unread)"
+                                      : "Unread (click to mark read)"
+                                }
+                                className="inline-flex items-center rounded-full px-1 py-0.5 transition-colors hover:bg-black/5"
+                              >
+                                <ReadDotsBadge
+                                  isRead={
+                                    isMine
+                                      ? selectedConversation.privacy.sendReadReceipts &&
+                                        msg.status === "read"
+                                      : !msg.unread
+                                  }
+                                  size="sm"
+                                />
+                              </button>
+                            )}
                           </div>
                         </div>
                       </div>
