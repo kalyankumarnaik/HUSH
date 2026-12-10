@@ -1,0 +1,16 @@
+{
+  "name": "Hush — Speak freely. Stay focused.",
+  "short_name": "Hush",
+  "description": "Calm Blue & White private messaging, voice/video/group calls, and async focus workspace.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F0F5FF",
+  "theme_color": "#2563EB",
+  "icons": [
+    {
+      "src": "/hush-icon.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    }
+  ]
+}
