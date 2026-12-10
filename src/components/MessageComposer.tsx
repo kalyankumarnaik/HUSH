@@ -399,16 +399,24 @@ export function MessageComposer({ conversation }: MessageComposerProps) {
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
+                      disabled={
+                        !pollQuestion.trim() ||
+                        pollOptions.filter((o) => o.trim()).length < 2
+                      }
                       onClick={() => handleEmbedMicroApp(true)}
-                      className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[12px] text-slate-700 hover:bg-slate-50"
+                      className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[12px] text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <BellOff className="h-3.5 w-3.5 text-amber-600" />
                       Silent
                     </button>
                     <button
                       type="button"
+                      disabled={
+                        !pollQuestion.trim() ||
+                        pollOptions.filter((o) => o.trim()).length < 2
+                      }
                       onClick={() => handleEmbedMicroApp(false)}
-                      className="rounded-xl bg-blue-600 px-3.5 py-1.5 text-[12px] font-semibold text-white hover:bg-blue-700"
+                      className="rounded-xl bg-blue-600 px-3.5 py-1.5 text-[12px] font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       Send Poll
                     </button>
@@ -444,16 +452,26 @@ export function MessageComposer({ conversation }: MessageComposerProps) {
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
+                      disabled={
+                        !splitDesc.trim() ||
+                        !Number.isFinite(Number.parseFloat(splitAmount)) ||
+                        Number.parseFloat(splitAmount) <= 0
+                      }
                       onClick={() => handleEmbedMicroApp(true)}
-                      className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[12px] text-slate-700 hover:bg-slate-50"
+                      className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[12px] text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <BellOff className="h-3.5 w-3.5 text-amber-600" />
                       Silent
                     </button>
                     <button
                       type="button"
+                      disabled={
+                        !splitDesc.trim() ||
+                        !Number.isFinite(Number.parseFloat(splitAmount)) ||
+                        Number.parseFloat(splitAmount) <= 0
+                      }
                       onClick={() => handleEmbedMicroApp(false)}
-                      className="rounded-xl bg-blue-600 px-3.5 py-1.5 text-[12px] font-semibold text-white hover:bg-blue-700"
+                      className="rounded-xl bg-blue-600 px-3.5 py-1.5 text-[12px] font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       Send Split
                     </button>
@@ -489,17 +507,35 @@ export function MessageComposer({ conversation }: MessageComposerProps) {
                   <button
                     type="button"
                     onClick={() => setTaskItems((prev) => [...prev, ""])}
-                    className="text-[12px] font-semibold text-emerald-700 hover:underline"
+                    className="text-[12px] font-semibold text-blue-700 hover:underline"
                   >
                     + Add item
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => handleEmbedMicroApp(false)}
-                    className="rounded-xl bg-emerald-600 px-3.5 py-1.5 text-[12px] font-semibold text-white hover:bg-emerald-700"
-                  >
-                    Send Checklist
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={
+                        !taskTitle.trim() ||
+                        taskItems.filter((i) => i.trim()).length === 0
+                      }
+                      onClick={() => handleEmbedMicroApp(true)}
+                      className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[12px] text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <BellOff className="h-3.5 w-3.5 text-amber-600" />
+                      Silent
+                    </button>
+                    <button
+                      type="button"
+                      disabled={
+                        !taskTitle.trim() ||
+                        taskItems.filter((i) => i.trim()).length === 0
+                      }
+                      onClick={() => handleEmbedMicroApp(false)}
+                      className="rounded-xl bg-blue-600 px-3.5 py-1.5 text-[12px] font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Send Checklist
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
@@ -601,27 +637,35 @@ export function MessageComposer({ conversation }: MessageComposerProps) {
                     <X className="h-3.5 w-3.5" />
                   </button>
                 </div>
+                {!text.trim() && !pendingAttachment && (
+                  <p className="mb-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[11px] font-medium text-amber-800">
+                    Type a message first, then choose a delivery time.
+                  </p>
+                )}
                 <div className="space-y-1">
                   <button
                     type="button"
+                    disabled={!text.trim() && !pendingAttachment}
                     onClick={() => schedulePreset("15m")}
-                    className="flex w-full items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-left text-[12.5px] text-slate-800 hover:bg-blue-50"
+                    className="flex w-full items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-left text-[12.5px] text-slate-800 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-45"
                   >
                     <span>In 15 minutes</span>
                     <span className="font-mono text-[11px] text-slate-400">+15m</span>
                   </button>
                   <button
                     type="button"
+                    disabled={!text.trim() && !pendingAttachment}
                     onClick={() => schedulePreset("tonight")}
-                    className="flex w-full items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-left text-[12.5px] text-slate-800 hover:bg-blue-50"
+                    className="flex w-full items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-left text-[12.5px] text-slate-800 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-45"
                   >
                     <span>Tonight at 8:00 PM</span>
                     <span className="font-mono text-[11px] text-slate-400">20:00</span>
                   </button>
                   <button
                     type="button"
+                    disabled={!text.trim() && !pendingAttachment}
                     onClick={() => schedulePreset("tomorrow9")}
-                    className="flex w-full items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-left text-[12.5px] text-slate-800 hover:bg-blue-50"
+                    className="flex w-full items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-left text-[12.5px] text-slate-800 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-45"
                   >
                     <span>Tomorrow at 9:00 AM</span>
                     <span className="font-mono text-[11px] text-slate-400">09:00</span>

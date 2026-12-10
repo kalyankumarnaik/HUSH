@@ -358,6 +358,11 @@ export function CallsView({
                   <span className="hidden rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200 sm:inline-flex">
                     HD Signal
                   </span>
+                  {speakerMuted && (
+                    <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200">
+                      Speaker Muted
+                    </span>
+                  )}
                   <span className="rounded-full bg-white px-3 py-1 font-mono text-[12.5px] font-semibold text-blue-700 ring-1 ring-blue-200">
                     {formatCallDuration(callSeconds)}
                   </span>
@@ -374,28 +379,35 @@ export function CallsView({
 
                     {inviteOpen && (
                       <div className="absolute right-0 top-full z-20 mt-1.5 w-52 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
-                        {peers
-                          .filter((p) => !activeCall.participantIds.includes(p.id))
-                          .map((p) => (
-                            <button
-                              key={p.id}
-                              type="button"
-                              onClick={() => addParticipantToCall(p.id)}
-                              className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[12.5px] hover:bg-blue-50"
-                            >
-                              <UserAvatar
-                                name={p.name}
-                                initials={p.avatarInitials}
-                                color={p.avatarColor}
-                                image={p.avatarImage}
-                                sizeClass="h-6 w-6"
-                                textClass="text-[10px]"
-                              />
-                              <span className="truncate font-medium text-slate-800">
-                                {p.name}
-                              </span>
-                            </button>
-                          ))}
+                        {peers.filter((p) => !activeCall.participantIds.includes(p.id))
+                          .length === 0 ? (
+                          <p className="px-3 py-2 text-center text-[12px] text-slate-500">
+                            Everyone is already in this call.
+                          </p>
+                        ) : (
+                          peers
+                            .filter((p) => !activeCall.participantIds.includes(p.id))
+                            .map((p) => (
+                              <button
+                                key={p.id}
+                                type="button"
+                                onClick={() => addParticipantToCall(p.id)}
+                                className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[12.5px] hover:bg-blue-50"
+                              >
+                                <UserAvatar
+                                  name={p.name}
+                                  initials={p.avatarInitials}
+                                  color={p.avatarColor}
+                                  image={p.avatarImage}
+                                  sizeClass="h-6 w-6"
+                                  textClass="text-[10px]"
+                                />
+                                <span className="truncate font-medium text-slate-800">
+                                  {p.name}
+                                </span>
+                              </button>
+                            ))
+                        )}
                       </div>
                     )}
                   </div>
