@@ -314,11 +314,33 @@ export function HushProvider({ children }: { children: React.ReactNode }) {
         if (event.type === "message:new") {
           const existing = prev.messages[event.conversationId] ?? [];
           if (existing.some((m) => m.id === event.message.id)) return prev;
+          const isCurrentlyOpen = event.conversationId === prev.selectedConversationId;
+          const incomingMsg: Message = isCurrentlyOpen
+            ? { ...event.message, unread: false, status: "read" }
+            : { ...event.message, unread: true, status: "delivered" };
           return {
             ...prev,
             messages: {
               ...prev.messages,
-              [event.conversationId]: [...existing, event.message],
+              [event.conversationId]: [...existing, incomingMsg],
+            },
+            lastSyncedAt: new Date().toISOString(),
+          };
+        }
+
+        if (event.type === "read:receipt") {
+          const conv = prev.conversations.find((c) => c.id === event.conversationId);
+          if (!conv?.privacy.sendReadReceipts) return prev;
+          const existing = prev.messages[event.conversationId] ?? [];
+          return {
+            ...prev,
+            messages: {
+              ...prev.messages,
+              [event.conversationId]: existing.map((m) =>
+                m.senderId === prev.currentUserId && m.status !== "scheduled"
+                  ? { ...m, status: "read" as const }
+                  : m
+              ),
             },
             lastSyncedAt: new Date().toISOString(),
           };
@@ -529,7 +551,27 @@ export function HushProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const selectConversation = useCallback((selectedConversationId: string) => {
-    setState((prev) => ({ ...prev, selectedConversationId }));
+    setState((prev) => {
+      const conv = prev.conversations.find((c) => c.id === selectedConversationId);
+      const msgs = prev.messages[selectedConversationId] ?? [];
+      const markRead = Boolean(conv?.privacy.sendReadReceipts);
+      return {
+        ...prev,
+        selectedConversationId,
+        messages: {
+          ...prev.messages,
+          [selectedConversationId]: msgs.map((m) =>
+            m.senderId !== prev.currentUserId && m.unread
+              ? {
+                  ...m,
+                  unread: false,
+                  status: markRead && m.status !== "scheduled" ? ("read" as const) : m.status,
+                }
+              : m
+          ),
+        },
+      };
+    });
   }, []);
 
   const sendMessage = useCallback(
@@ -573,7 +615,18 @@ export function HushProvider({ children }: { children: React.ReactNode }) {
         messages: {
           ...prev.messages,
           [input.conversationId]: [
-            ...(prev.messages[input.conversationId] ?? []),
+            ...(prev.messages[input.conversationId] ?? []).map((m) =>
+              m.senderId !== prev.currentUserId && m.unread
+                ? {
+                    ...m,
+                    unread: false,
+                    status:
+                      conv.privacy.sendReadReceipts && m.status !== "scheduled"
+                        ? ("read" as const)
+                        : m.status,
+                  }
+                : m
+            ),
             newMessage,
           ],
         },
