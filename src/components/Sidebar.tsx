@@ -182,8 +182,9 @@ export function Sidebar({
         <div className="flex items-center gap-1">
           <Link
             href="/calls"
+            aria-label="Open Voice, Video and Group Calls"
             title="Voice, Video & Group Calls"
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-blue-100 bg-blue-50/70 text-blue-700 transition-colors hover:bg-blue-100"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-blue-100 bg-blue-50/70 text-blue-700 transition-colors hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
           >
             <PhoneCall className="h-3.5 w-3.5" />
           </Link>
@@ -191,8 +192,9 @@ export function Sidebar({
           <button
             type="button"
             onClick={onOpenNewChat}
+            aria-label="Start new chat"
             title="New chat"
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 transition-colors hover:bg-blue-50 hover:text-blue-700"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 transition-colors hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
           >
             <MessageSquarePlus className="h-4 w-4" />
           </button>
@@ -200,8 +202,9 @@ export function Sidebar({
           <button
             type="button"
             onClick={onOpenCreateRoom}
+            aria-label="Create ephemeral Hush Room"
             title="New Hush Room"
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 transition-colors hover:bg-blue-50 hover:text-blue-700"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 transition-colors hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
           >
             <Plus className="h-4 w-4" />
           </button>
