@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { UserAvatar } from "@/components/UserAvatar";
 import { useHush } from "@/context/HushContext";
+import { playCallTone } from "@/lib/callAudio";
 import { formatShortTime } from "@/lib/formatters";
 import type { CallRecord } from "@/types/hush";
 
@@ -77,6 +78,7 @@ export function CallsView({
   const [mediaError, setMediaError] = useState<string | null>(null);
   const [speakingIndex, setSpeakingIndex] = useState(0);
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [lastEndedNotice, setLastEndedNotice] = useState<string | null>(null);
 
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const localStreamRef = useRef<MediaStream | null>(null);
@@ -187,6 +189,8 @@ export function CallsView({
     setSpeakerMuted(false);
     setScreenSharing(false);
     setCallSeconds(0);
+    setLastEndedNotice(null);
+    playCallTone("connect");
     setActiveCall({
       id: `call-${Date.now()}`,
       kind: targetIds.length > 1 ? "group" : opts.kind,
@@ -220,6 +224,8 @@ export function CallsView({
   const endCall = () => {
     if (!activeCall) return;
     stopLocalMedia();
+    playCallTone("end");
+    const finalSecs = Math.max(1, callSeconds);
     const record: CallRecord = {
       id: activeCall.id,
       kind: activeCall.kind,
@@ -227,10 +233,13 @@ export function CallsView({
       conversationId: activeCall.conversationId,
       participantIds: activeCall.participantIds,
       startedAt: new Date(activeCall.startedAtMs).toISOString(),
-      durationSeconds: Math.max(1, callSeconds),
+      durationSeconds: finalSecs,
       status: "completed",
     };
     recordCall(record);
+    setLastEndedNotice(
+      `Ended ${activeCall.kind} call with ${activeCall.title} (${formatCallDuration(finalSecs)})`
+    );
     setActiveCall(null);
   };
 
@@ -346,6 +355,9 @@ export function CallsView({
                 </div>
 
                 <div className="flex items-center gap-2">
+                  <span className="hidden rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200 sm:inline-flex">
+                    HD Signal
+                  </span>
                   <span className="rounded-full bg-white px-3 py-1 font-mono text-[12.5px] font-semibold text-blue-700 ring-1 ring-blue-200">
                     {formatCallDuration(callSeconds)}
                   </span>
@@ -592,6 +604,18 @@ export function CallsView({
           ) : (
             /* CALL LAUNCHER PANEL */
             <div className="rounded-3xl border border-blue-100 bg-white p-6 shadow-sm">
+              {lastEndedNotice && (
+                <div className="mb-4 flex items-center justify-between rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2 text-[12.5px] font-medium text-blue-800">
+                  <span>{lastEndedNotice}</span>
+                  <button
+                    type="button"
+                    onClick={() => setLastEndedNotice(null)}
+                    className="text-xs font-semibold text-blue-600 hover:underline"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              )}
               <h2 className="text-[17px] font-bold text-slate-900">
                 Start a Voice, Video, or Group Call
               </h2>
