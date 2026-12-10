@@ -242,6 +242,31 @@ export function createSeedWorkspace(authUser?: AuthUser | null): HushWorkspaceSt
       38,
       { silent: true, unread: true }
     ),
+    makeMsg(
+      "elena-4",
+      "dm-elena",
+      "user-elena",
+      "Left a quick voice note on the spacing tweaks:",
+      14,
+      {
+        silent: true,
+        unread: true,
+        attachments: [
+          {
+            id: "att-elena-voice",
+            name: "elena-design-note.webm",
+            kind: "audio",
+            sizeLabel: "54 KB",
+            mimeType: "audio/webm",
+            durationSeconds: 14,
+            waveform: [
+              0.3, 0.55, 0.8, 0.62, 0.9, 0.48, 0.7, 0.85, 0.52, 0.66, 0.92, 0.45,
+              0.74, 0.6, 0.82, 0.4, 0.58, 0.35,
+            ],
+          },
+        ],
+      }
+    ),
   ];
 
   // 2. Direct chat with Marcus (Scheduled message + Silent Ping + Custom Privacy)
