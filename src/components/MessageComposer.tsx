@@ -8,12 +8,14 @@ import {
   CheckSquare,
   Clock,
   EyeOff,
+  Mic,
   Paperclip,
   Plus,
   Receipt,
   Send,
   X,
 } from "lucide-react";
+import { VoiceRecorderBar } from "@/components/VoiceRecorderBar";
 import { useHush } from "@/context/HushContext";
 import { formatScheduledLabel } from "@/lib/formatters";
 import type { Conversation, InlineMicroApp, MediaAttachment } from "@/types/hush";
@@ -58,6 +60,7 @@ export function MessageComposer({ conversation }: MessageComposerProps) {
   const [builderMode, setBuilderMode] = useState<BuilderMode>(null);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [customDateTime, setCustomDateTime] = useState("");
+  const [recordingVoice, setRecordingVoice] = useState(false);
   const [pendingAttachment, setPendingAttachment] =
     useState<MediaAttachment | null>(null);
 
@@ -532,41 +535,66 @@ export function MessageComposer({ conversation }: MessageComposerProps) {
       )}
 
       {/* Simple WhatsApp-style Bottom Bar */}
-      <div className="flex items-end gap-2">
-        <button
-          type="button"
-          onClick={() => setPaletteOpen((v) => !v)}
-          title="Add poll, split, checklist, or file (or type /)"
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors ${
-            showPalette
-              ? "bg-blue-600 text-white"
-              : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-blue-50 hover:text-blue-700"
-          }`}
-        >
-          <Plus className="h-5 w-5" />
-        </button>
+      {recordingVoice ? (
+        <VoiceRecorderBar
+          onCancel={() => setRecordingVoice(false)}
+          onSendVoice={(attachment, silent) => {
+            sendMessage({
+              conversationId: conversation.id,
+              content: "",
+              silent,
+              attachments: [attachment],
+            });
+            setRecordingVoice(false);
+          }}
+        />
+      ) : (
+        <div className="flex items-end gap-2">
+          <button
+            type="button"
+            onClick={() => setPaletteOpen((v) => !v)}
+            title="Add poll, split, checklist, or file (or type /)"
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors ${
+              showPalette
+                ? "bg-blue-600 text-white"
+                : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-blue-50 hover:text-blue-700"
+            }`}
+          >
+            <Plus className="h-5 w-5" />
+          </button>
 
-        <div className="flex flex-1 items-end rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-1.5 focus-within:border-blue-500 focus-within:bg-white">
-          <textarea
-            ref={textareaRef}
-            rows={1}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                if (text.trim() === "/poll") return openBuilder("poll");
-                if (text.trim() === "/split") return openBuilder("split");
-                if (text.trim() === "/task") return openBuilder("task");
-                dispatchMessage({ silent: false });
-              }
-            }}
-            placeholder="Type a message (or /poll, /split, /task)"
-            className="max-h-32 min-h-[28px] flex-1 resize-none bg-transparent py-1 text-[14px] text-slate-900 placeholder:text-slate-400 focus:outline-none"
-          />
-        </div>
+          <div className="flex flex-1 items-end rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-1.5 focus-within:border-blue-500 focus-within:bg-white">
+            <textarea
+              ref={textareaRef}
+              rows={1}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  if (text.trim() === "/poll") return openBuilder("poll");
+                  if (text.trim() === "/split") return openBuilder("split");
+                  if (text.trim() === "/task") return openBuilder("task");
+                  dispatchMessage({ silent: false });
+                }
+              }}
+              placeholder="Type a message (or /poll, /split, /task)"
+              className="max-h-32 min-h-[28px] flex-1 resize-none bg-transparent py-1 text-[14px] text-slate-900 placeholder:text-slate-400 focus:outline-none"
+            />
+          </div>
 
-        {/* Schedule Send Popover */}
+          {/* Voice Message Record Button */}
+          <button
+            type="button"
+            onClick={() => setRecordingVoice(true)}
+            aria-label="Record voice message"
+            title="Record voice message"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-blue-200 bg-blue-50 text-blue-700 shadow-sm transition-colors hover:bg-blue-100"
+          >
+            <Mic className="h-[18px] w-[18px]" />
+          </button>
+
+          {/* Schedule Send Popover */}
         <div className="relative">
           <button
             type="button"
@@ -677,7 +705,8 @@ export function MessageComposer({ conversation }: MessageComposerProps) {
         >
           <Send className="h-4 w-4" />
         </button>
-      </div>
+        </div>
+      )}
 
       <div className="mt-1 hidden items-center justify-between px-2 text-[10.5px] text-slate-400 sm:flex">
         <span>Press Enter to send • Shift+Enter for new line</span>

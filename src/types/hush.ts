@@ -130,6 +130,9 @@ export interface MediaAttachment {
   sizeLabel: string;
   mimeType: string;
   previewGradient?: string;
+  audioDataUrl?: string;
+  durationSeconds?: number;
+  waveform?: number[];
 }
 
 export interface ThreadReply {

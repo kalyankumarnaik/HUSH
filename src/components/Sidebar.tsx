@@ -355,6 +355,9 @@ function ConversationRow({
       return `Split: ${lastMsg.microApp.description}`;
     if (lastMsg.microApp?.kind === "task")
       return `Checklist: ${lastMsg.microApp.title}`;
+    if (!lastMsg.content && lastMsg.attachments?.some((a) => a.kind === "audio")) {
+      return "Voice message";
+    }
     return lastMsg.content.replace(/\*\*/g, "").replace(/`/g, "");
   }, [conversation.roomStatus, conversation.subtitle, lastMsg]);
 
