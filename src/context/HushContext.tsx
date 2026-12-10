@@ -132,6 +132,7 @@ interface HushContextValue {
   createHushRoom: (input: CreateRoomInput) => Conversation;
   expireRoomNow: (conversationId: string) => void;
   markConversationRead: (conversationId: string) => void;
+  toggleMessageRead: (conversationId: string, messageId: string) => void;
   setConversationBackground: (conversationId: string, bg: ChatBackground) => void;
   setDefaultChatBackground: (bg: ChatBackground) => void;
   recordCall: (record: CallRecord) => void;
@@ -944,6 +945,35 @@ export function HushProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const toggleMessageRead = useCallback(
+    (conversationId: string, messageId: string) => {
+      setState((prev) => {
+        const msgs = prev.messages[conversationId] ?? [];
+        return {
+          ...prev,
+          messages: {
+            ...prev.messages,
+            [conversationId]: msgs.map((m) => {
+              if (m.id !== messageId || m.status === "scheduled") return m;
+              if (m.senderId === prev.currentUserId) {
+                const nextStatus = m.status === "read" ? "delivered" : "read";
+                return { ...m, status: nextStatus, unread: false };
+              }
+              const nextUnread = !m.unread;
+              return {
+                ...m,
+                unread: nextUnread,
+                status: nextUnread ? "delivered" : "read",
+              };
+            }),
+          },
+          lastSyncedAt: new Date().toISOString(),
+        };
+      });
+    },
+    []
+  );
+
   const setConversationBackground = useCallback(
     (conversationId: string, bg: ChatBackground) => {
       setState((prev) => ({
@@ -1020,6 +1050,7 @@ export function HushProvider({ children }: { children: React.ReactNode }) {
     createHushRoom,
     expireRoomNow,
     markConversationRead,
+    toggleMessageRead,
     setConversationBackground,
     setDefaultChatBackground,
     recordCall,
