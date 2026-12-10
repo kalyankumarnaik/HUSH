@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Image as ImageIcon, RotateCcw, Upload, X } from "lucide-react";
 import { useHush } from "@/context/HushContext";
+import { useEscapeKey } from "@/hooks/useEscapeKey";
 import {
   BACKGROUND_PRESETS,
   resolveChatBackgroundStyle,
@@ -24,6 +25,8 @@ export function ChatBackgroundModal({
 }: ChatBackgroundModalProps) {
   const { state, setConversationBackground, setDefaultChatBackground } = useHush();
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEscapeKey(open, onClose);
 
   const initialBg: ChatBackground =
     conversation.background ??

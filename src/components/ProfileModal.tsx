@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { useHush } from "@/context/HushContext";
+import { useEscapeKey } from "@/hooks/useEscapeKey";
 import { processDeviceImageFile } from "@/lib/imageUtils";
 
 interface ProfileModalProps {
@@ -37,6 +38,8 @@ const AVATAR_COLORS = [
 export function ProfileModal({ open, onClose }: ProfileModalProps) {
   const { sessionUser, updateProfile, logout } = useHush();
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEscapeKey(open, onClose);
 
   const [name, setName] = useState("");
   const [handle, setHandle] = useState("");
