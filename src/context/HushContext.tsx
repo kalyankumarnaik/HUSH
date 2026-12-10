@@ -113,6 +113,8 @@ interface HushContextValue {
   selectConversation: (conversationId: string) => void;
   sendMessage: (input: SendMessageInput) => Message | null;
   deliverScheduledNow: (conversationId: string, messageId: string) => void;
+  cancelScheduledMessage: (conversationId: string, messageId: string) => void;
+  toggleDigestActionItem: (actionId: string) => void;
   sendThreadReply: (params: {
     conversationId: string;
     messageId: string;
@@ -686,6 +688,36 @@ export function HushProvider({ children }: { children: React.ReactNode }) {
     [state.conversations, state.currentUserId, state.participants]
   );
 
+  const cancelScheduledMessage = useCallback(
+    (conversationId: string, messageId: string) => {
+      setState((prev) => ({
+        ...prev,
+        messages: {
+          ...prev.messages,
+          [conversationId]: (prev.messages[conversationId] ?? []).filter(
+            (m) => !(m.id === messageId && m.status === "scheduled")
+          ),
+        },
+        lastSyncedAt: new Date().toISOString(),
+      }));
+    },
+    []
+  );
+
+  const toggleDigestActionItem = useCallback((actionId: string) => {
+    setState((prev) => {
+      const curr = prev.completedDigestActionIds ?? [];
+      const exists = curr.includes(actionId);
+      return {
+        ...prev,
+        completedDigestActionIds: exists
+          ? curr.filter((id) => id !== actionId)
+          : [...curr, actionId],
+        lastSyncedAt: new Date().toISOString(),
+      };
+    });
+  }, []);
+
   const sendThreadReply = useCallback(
     (params: {
       conversationId: string;
@@ -1093,6 +1125,8 @@ export function HushProvider({ children }: { children: React.ReactNode }) {
     selectConversation,
     sendMessage,
     deliverScheduledNow,
+    cancelScheduledMessage,
+    toggleDigestActionItem,
     sendThreadReply,
     votePoll,
     toggleSplitSettled,
