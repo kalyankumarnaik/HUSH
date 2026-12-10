@@ -28,6 +28,7 @@ import { MarkdownText } from "@/components/MarkdownText";
 import { ReadDotsBadge } from "@/components/ReadDotsBadge";
 import { UserAvatar } from "@/components/UserAvatar";
 import { useHush } from "@/context/HushContext";
+import { useEscapeKey } from "@/hooks/useEscapeKey";
 import { resolveChatBackgroundStyle } from "@/lib/chatBackgrounds";
 import {
   formatCountdown,
@@ -76,6 +77,7 @@ export function ChatWindow({
     selectedConversation,
     selectedMessages,
     deliverScheduledNow,
+    cancelScheduledMessage,
     sendThreadReply,
     votePoll,
     toggleSplitSettled,
@@ -98,6 +100,11 @@ export function ChatWindow({
   useEffect(() => {
     setActiveThreadMessageId(null);
   }, [selectedConversation?.id]);
+
+  useEscapeKey(safetyModalOpen, () => setSafetyModalOpen(false));
+  useEscapeKey(Boolean(activeThreadMessageId) && !safetyModalOpen, () =>
+    setActiveThreadMessageId(null)
+  );
 
   useEffect(() => {
     if (safetyOpenSignal && safetyOpenSignal > 0) {
@@ -474,16 +481,16 @@ export function ChatWindow({
                               : "rounded-tl-sm bg-white"
                         }`}
                       >
-                        {/* Hover Reply Chip */}
+                        {/* Reply Chip (hover on desktop, always accessible on touch) */}
                         <button
                           type="button"
                           onClick={() => setActiveThreadMessageId(msg.id)}
-                          className={`absolute top-2 hidden items-center gap-1 rounded-full border border-blue-100 bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-600 shadow-sm hover:text-blue-700 group-hover:flex ${
+                          className={`absolute top-2 flex items-center gap-1 rounded-full border border-blue-100 bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-600 shadow-sm hover:text-blue-700 sm:hidden sm:group-hover:flex ${
                             isMine ? "right-full mr-2" : "left-full ml-2"
                           }`}
                         >
                           <MessageSquare className="h-3 w-3" />
-                          Reply
+                          <span className="hidden sm:inline">Reply</span>
                         </button>
 
                         {showSenderName && (
@@ -497,20 +504,31 @@ export function ChatWindow({
                         )}
 
                         {isScheduled && msg.scheduledFor && (
-                          <div className="mb-1.5 flex items-center justify-between gap-2 rounded-lg bg-white/90 px-2.5 py-1 text-[11.5px] text-blue-800">
+                          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white/90 px-2.5 py-1 text-[11.5px] text-blue-800">
                             <span className="flex items-center gap-1">
                               <Clock className="h-3 w-3" />
                               Scheduled for {formatScheduledLabel(msg.scheduledFor)}
                             </span>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                deliverScheduledNow(selectedConversation.id, msg.id)
-                              }
-                              className="font-semibold text-blue-600 hover:underline"
-                            >
-                              Send now
-                            </button>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  deliverScheduledNow(selectedConversation.id, msg.id)
+                                }
+                                className="font-semibold text-blue-600 hover:underline"
+                              >
+                                Send now
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  cancelScheduledMessage(selectedConversation.id, msg.id)
+                                }
+                                className="font-medium text-rose-600 hover:underline"
+                              >
+                                Cancel
+                              </button>
+                            </div>
                           </div>
                         )}
 
