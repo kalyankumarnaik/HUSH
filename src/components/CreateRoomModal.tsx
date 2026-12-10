@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Flame, ShieldAlert, Timer, X } from "lucide-react";
 import { useHush } from "@/context/HushContext";
+import { useEscapeKey } from "@/hooks/useEscapeKey";
 import type { RoomDuration } from "@/types/hush";
 
 interface CreateRoomModalProps {
@@ -26,6 +27,8 @@ export function CreateRoomModal({ open, onClose }: CreateRoomModalProps) {
     "user-elena",
     "user-priya",
   ]);
+
+  useEscapeKey(open, onClose);
 
   const peers = Object.values(state.participants).filter(
     (p) => p.id !== state.currentUserId

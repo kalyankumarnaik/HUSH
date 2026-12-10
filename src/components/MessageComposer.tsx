@@ -671,11 +671,17 @@ export function MessageComposer({ conversation }: MessageComposerProps) {
           type="button"
           onClick={() => dispatchMessage({ silent: false })}
           disabled={!text.trim() && !pendingAttachment}
-          title="Send message"
+          aria-label="Send message"
+          title="Send message (Enter)"
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white shadow-sm transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Send className="h-4 w-4" />
         </button>
+      </div>
+
+      <div className="mt-1 hidden items-center justify-between px-2 text-[10.5px] text-slate-400 sm:flex">
+        <span>Press Enter to send • Shift+Enter for new line</span>
+        <span>Type / for /poll, /split, /task</span>
       </div>
     </div>
   );

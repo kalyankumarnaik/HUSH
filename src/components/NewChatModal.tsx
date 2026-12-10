@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { MessageSquarePlus, Search, X } from "lucide-react";
 import { useHush } from "@/context/HushContext";
+import { useEscapeKey } from "@/hooks/useEscapeKey";
 import type { AuthUser } from "@/types/hush";
 
 interface NewChatModalProps {
@@ -16,6 +17,8 @@ export function NewChatModal({ open, onClose, onStartedChat }: NewChatModalProps
   const { state, startDirectChat } = useHush();
   const [query, setQuery] = useState("");
   const [registeredResults, setRegisteredResults] = useState<AuthUser[]>([]);
+
+  useEscapeKey(open, onClose);
 
   useEffect(() => {
     if (!open) return;
