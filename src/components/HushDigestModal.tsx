@@ -10,6 +10,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import { ReadDotsBadge } from "@/components/ReadDotsBadge";
 import { useHush } from "@/context/HushContext";
 import { buildHushDigest } from "@/lib/digest";
 import { formatShortTime } from "@/lib/formatters";
@@ -248,9 +249,8 @@ export function HushDigestModal({
                   onClick={handleMarkRead}
                   className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-1.5 text-[12.5px] font-semibold text-white hover:bg-blue-700"
                 >
-                  <span className="flex items-center gap-0.5 rounded-full bg-white/90 px-1.5 py-1" aria-hidden="true">
-                    <span className="h-2 w-2 rounded-full bg-red-500" />
-                    <span className="h-2 w-2 rounded-full bg-green-500" />
+                  <span className="flex items-center rounded-full bg-white/95 px-1.5 py-1">
+                    <ReadDotsBadge isRead={false} size="sm" />
                   </span>
                   <span>Mark All Read</span>
                 </button>
