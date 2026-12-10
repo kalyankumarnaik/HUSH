@@ -2,3 +2,4 @@ node_modules/
 .next/
 .hush-data/
 .env*.local
+*.tsbuildinfo
