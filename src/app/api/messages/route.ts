@@ -8,26 +8,37 @@ const recentEnvelopes: Array<{
   receivedAt: string;
 }> = [];
 
-export async function GET() {
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const conversationId = searchParams.get("conversationId")?.trim();
+
+  const filtered = conversationId
+    ? recentEnvelopes.filter((item) => item.conversationId === conversationId)
+    : recentEnvelopes;
+
   return NextResponse.json({
-    count: recentEnvelopes.length,
-    envelopes: recentEnvelopes.slice(-50),
+    count: filtered.length,
+    envelopes: filtered.slice(-50),
   });
 }
 
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as Partial<Message>;
-    if (!body.id || !body.conversationId) {
+    const id = typeof body.id === "string" ? body.id.trim() : "";
+    const conversationId =
+      typeof body.conversationId === "string" ? body.conversationId.trim() : "";
+
+    if (!id || !conversationId || id.length > 128 || conversationId.length > 128) {
       return NextResponse.json(
-        { error: "Missing required message envelope metadata" },
+        { error: "Invalid or missing message envelope metadata" },
         { status: 400 }
       );
     }
 
     const receipt = {
-      id: body.id,
-      conversationId: body.conversationId,
+      id,
+      conversationId,
       hash: body.encryptionMeta?.hash ?? "sha256:unverified",
       receivedAt: new Date().toISOString(),
     };
