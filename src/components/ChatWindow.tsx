@@ -27,6 +27,7 @@ import { InlineMicroCards } from "@/components/InlineMicroCards";
 import { MarkdownText } from "@/components/MarkdownText";
 import { ReadDotsBadge } from "@/components/ReadDotsBadge";
 import { UserAvatar } from "@/components/UserAvatar";
+import { VoiceMessagePlayer } from "@/components/VoiceMessagePlayer";
 import { useHush } from "@/context/HushContext";
 import { resolveChatBackgroundStyle } from "@/lib/chatBackgrounds";
 import {
@@ -514,30 +515,38 @@ export function ChatWindow({
                           </div>
                         )}
 
-                        <MarkdownText content={msg.content} />
+                        {msg.content && <MarkdownText content={msg.content} />}
 
-                        {msg.attachments?.map((att) => (
-                          <div
-                            key={att.id}
-                            className="mt-2 flex items-center gap-2.5 rounded-xl border border-blue-100 bg-slate-50 p-2"
-                          >
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-700">
-                              {att.kind === "image" ? (
-                                <ImageIcon className="h-4 w-4" />
-                              ) : (
-                                <FileText className="h-4 w-4" />
-                              )}
+                        {msg.attachments?.map((att) =>
+                          att.kind === "audio" ? (
+                            <VoiceMessagePlayer
+                              key={att.id}
+                              attachment={att}
+                              isMine={isMine}
+                            />
+                          ) : (
+                            <div
+                              key={att.id}
+                              className="mt-2 flex items-center gap-2.5 rounded-xl border border-blue-100 bg-slate-50 p-2"
+                            >
+                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-700">
+                                {att.kind === "image" ? (
+                                  <ImageIcon className="h-4 w-4" />
+                                ) : (
+                                  <FileText className="h-4 w-4" />
+                                )}
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate text-[12.5px] font-medium text-slate-800">
+                                  {att.name}
+                                </p>
+                                <p className="text-[11px] text-slate-500">
+                                  {att.sizeLabel}
+                                </p>
+                              </div>
                             </div>
-                            <div className="min-w-0 flex-1">
-                              <p className="truncate text-[12.5px] font-medium text-slate-800">
-                                {att.name}
-                              </p>
-                              <p className="text-[11px] text-slate-500">
-                                {att.sizeLabel}
-                              </p>
-                            </div>
-                          </div>
-                        ))}
+                          )
+                        )}
 
                         {msg.microApp && (
                           <InlineMicroCards

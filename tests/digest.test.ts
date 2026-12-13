@@ -114,3 +114,44 @@ test("buildHushDigest summarizes unread count accurately", () => {
   assert.equal(digest.decisions.length, 0);
   assert.equal(digest.actionItems.length, 1);
 });
+
+test("extractVaultData extracts markdown checkboxes, trims trailing URL punctuation, and summarizes polls", () => {
+  const messages = [
+    {
+      id: "m3",
+      conversationId: "group-1",
+      senderId: "user-1",
+      content: "- [ ] draft release notes\n- [x] notify QA team\nCheck https://hush.app/docs/release-guide.",
+      createdAt: "2026-12-10T10:00:00Z",
+      status: "delivered" as const,
+      unread: true,
+      threadReplies: [],
+      encryptionMeta: {
+        algorithm: "X25519-ChaCha20-Poly1305" as const,
+        keyId: "k1",
+        hash: "h3",
+        verified: true,
+      },
+      microApp: {
+        id: "poll-1",
+        kind: "poll" as const,
+        question: "Deploy window?",
+        allowMultiple: false,
+        options: [
+          { id: "opt-1", label: "Friday 10 AM", voterIds: ["user-1", "user-2"] },
+          { id: "opt-2", label: "Monday 9 AM", voterIds: [] },
+        ],
+      },
+    },
+  ];
+
+  const extracted = extractVaultData(messages, participants);
+  assert.equal(extracted.tasks.length, 2);
+  assert.equal(extracted.tasks[0].text, "Draft release notes");
+  assert.equal(extracted.tasks[0].completed, false);
+  assert.equal(extracted.tasks[1].completed, true);
+  assert.equal(extracted.links.length, 1);
+  assert.equal(extracted.links[0].url, "https://hush.app/docs/release-guide");
+  assert.equal(extracted.decisions.length, 1);
+  assert.match(extracted.decisions[0].text, /Friday 10 AM/);
+});

@@ -5,15 +5,18 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
+  Check,
+  Copy,
+  Hand,
   Lock,
   Mic,
   MicOff,
   MonitorUp,
+  Pause,
   Phone,
   PhoneCall,
-  PhoneIncoming,
-  PhoneMissed,
   PhoneOff,
+  Play,
   Plus,
   ShieldCheck,
   Users,
@@ -22,10 +25,14 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { CallHistoryPanel } from "@/components/CallHistoryPanel";
+import {
+  InCallReactions,
+  type FloatingReaction,
+} from "@/components/InCallReactions";
 import { UserAvatar } from "@/components/UserAvatar";
 import { useHush } from "@/context/HushContext";
 import { playCallTone } from "@/lib/callAudio";
-import { formatShortTime } from "@/lib/formatters";
 import type { CallRecord } from "@/types/hush";
 
 interface CallsViewProps {
@@ -79,6 +86,11 @@ export function CallsView({
   const [speakingIndex, setSpeakingIndex] = useState(0);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [lastEndedNotice, setLastEndedNotice] = useState<string | null>(null);
+  const [onHold, setOnHold] = useState(false);
+  const [handRaised, setHandRaised] = useState(false);
+  const [reactions, setReactions] = useState<FloatingReaction[]>([]);
+  const [copiedInvite, setCopiedInvite] = useState(false);
+  const screenStreamRef = useRef<MediaStream | null>(null);
 
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const localStreamRef = useRef<MediaStream | null>(null);
@@ -99,6 +111,12 @@ export function CallsView({
         track.stop();
       }
       localStreamRef.current = null;
+    }
+    if (screenStreamRef.current) {
+      for (const track of screenStreamRef.current.getTracks()) {
+        track.stop();
+      }
+      screenStreamRef.current = null;
     }
     if (localVideoRef.current) {
       localVideoRef.current.srcObject = null;
@@ -188,6 +206,9 @@ export function CallsView({
     setMicMuted(false);
     setSpeakerMuted(false);
     setScreenSharing(false);
+    setOnHold(false);
+    setHandRaised(false);
+    setReactions([]);
     setCallSeconds(0);
     setLastEndedNotice(null);
     playCallTone("connect");
@@ -276,6 +297,65 @@ export function CallsView({
     setInviteOpen(false);
   };
 
+  const toggleScreenShare = async () => {
+    if (screenSharing) {
+      if (screenStreamRef.current) {
+        for (const t of screenStreamRef.current.getTracks()) t.stop();
+        screenStreamRef.current = null;
+      }
+      setScreenSharing(false);
+      return;
+    }
+
+    if (
+      typeof navigator !== "undefined" &&
+      navigator.mediaDevices?.getDisplayMedia
+    ) {
+      try {
+        const stream = await navigator.mediaDevices.getDisplayMedia({
+          video: true,
+        });
+        screenStreamRef.current = stream;
+        const [track] = stream.getVideoTracks();
+        if (track) {
+          track.onended = () => setScreenSharing(false);
+        }
+        setScreenSharing(true);
+        return;
+      } catch {
+        // Fallback to simulated screen-share indicator
+      }
+    }
+    setScreenSharing(true);
+  };
+
+  const sendReaction = (emoji: string) => {
+    const id = `rx-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
+    setReactions((prev) => [
+      ...prev.slice(-4),
+      { id, emoji, senderName: sessionUser?.name.split(" ")[0] ?? "You" },
+    ]);
+    window.setTimeout(() => {
+      setReactions((prev) => prev.filter((r) => r.id !== id));
+    }, 2400);
+  };
+
+  const copyInviteLink = async () => {
+    if (!activeCall || typeof window === "undefined") return;
+    const url = `${window.location.origin}/calls?mode=${activeCall.kind}${
+      activeCall.conversationId
+        ? `&conv=${encodeURIComponent(activeCall.conversationId)}`
+        : ""
+    }`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedInvite(true);
+      window.setTimeout(() => setCopiedInvite(false), 1800);
+    } catch {
+      // Ignore clipboard permission errors
+    }
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-[#F0F5FF] text-slate-900">
       {/* Top Navigation */}
@@ -354,13 +434,36 @@ export function CallsView({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="hidden rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200 sm:inline-flex">
                     HD Signal
                   </span>
+                  {onHold && (
+                    <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-800">
+                      On Hold
+                    </span>
+                  )}
                   <span className="rounded-full bg-white px-3 py-1 font-mono text-[12.5px] font-semibold text-blue-700 ring-1 ring-blue-200">
                     {formatCallDuration(callSeconds)}
                   </span>
+
+                  <button
+                    type="button"
+                    onClick={() => void copyInviteLink()}
+                    className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-white px-2.5 py-1 text-[11.5px] font-medium text-blue-700 hover:bg-blue-50"
+                  >
+                    {copiedInvite ? (
+                      <>
+                        <Check className="h-3.5 w-3.5" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        Invite
+                      </>
+                    )}
+                  </button>
 
                   <div className="relative">
                     <button
@@ -443,8 +546,22 @@ export function CallsView({
                       )}
                       <div className="absolute bottom-2.5 left-2.5 flex items-center gap-1.5 rounded-full bg-slate-950/70 px-2.5 py-1 text-[11.5px] font-medium text-white backdrop-blur-sm">
                         <span>{sessionUser?.name ?? "You"} (You)</span>
-                        {micMuted && <MicOff className="h-3 w-3 text-rose-400" />}
+                        {micMuted ? (
+                          <MicOff className="h-3 w-3 text-rose-400" />
+                        ) : (
+                          <span className="flex items-end gap-0.5" aria-hidden="true">
+                            <span className="h-2 w-0.5 animate-pulse rounded bg-emerald-400" />
+                            <span className="h-3 w-0.5 animate-pulse rounded bg-emerald-400 [animation-delay:120ms]" />
+                            <span className="h-1.5 w-0.5 animate-pulse rounded bg-emerald-400 [animation-delay:240ms]" />
+                          </span>
+                        )}
                       </div>
+                      {handRaised && (
+                        <div className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-[10.5px] font-semibold text-slate-950">
+                          <Hand className="h-3 w-3" />
+                          Hand Raised
+                        </div>
+                      )}
                       {screenSharing && (
                         <div className="absolute right-2.5 top-2.5 rounded-full bg-blue-600 px-2.5 py-0.5 text-[10.5px] font-semibold text-white">
                           Sharing Screen
@@ -525,6 +642,14 @@ export function CallsView({
                 )}
               </div>
 
+              {/* In-Call Emoji Reactions & Raise Hand */}
+              <InCallReactions
+                reactions={reactions}
+                handRaised={handRaised}
+                onToggleHand={() => setHandRaised((v) => !v)}
+                onSendReaction={sendReaction}
+              />
+
               {/* Call Controls Bar */}
               <div className="flex flex-wrap items-center justify-center gap-3 border-t border-blue-100 bg-slate-50 px-5 py-4">
                 <button
@@ -563,7 +688,7 @@ export function CallsView({
 
                 <button
                   type="button"
-                  onClick={() => setScreenSharing((v) => !v)}
+                  onClick={() => void toggleScreenShare()}
                   title="Share screen"
                   className={`flex h-11 w-11 items-center justify-center rounded-full border transition-colors ${
                     screenSharing
@@ -572,6 +697,19 @@ export function CallsView({
                   }`}
                 >
                   <MonitorUp className="h-5 w-5" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setOnHold((v) => !v)}
+                  title={onHold ? "Resume call" : "Hold call"}
+                  className={`flex h-11 w-11 items-center justify-center rounded-full border transition-colors ${
+                    onHold
+                      ? "border-amber-300 bg-amber-50 text-amber-700"
+                      : "border-slate-200 bg-white text-slate-700 hover:bg-blue-50"
+                  }`}
+                >
+                  {onHold ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}
                 </button>
 
                 <button
@@ -819,78 +957,11 @@ export function CallsView({
             </div>
           </div>
 
-          {/* Recent Call History */}
-          <div className="rounded-3xl border border-blue-100 bg-white p-5 shadow-sm">
-            <h3 className="text-[13.5px] font-bold text-slate-900">
-              Recent Calls
-            </h3>
-            <div className="mt-3 space-y-2">
-              {(state.callHistory ?? []).length === 0 ? (
-                <p className="rounded-xl bg-slate-50 p-3 text-center text-[12px] text-slate-500">
-                  No call history yet.
-                </p>
-              ) : (
-                (state.callHistory ?? []).map((call) => (
-                  <div
-                    key={call.id}
-                    className="flex items-center justify-between gap-2 rounded-2xl border border-slate-100 bg-slate-50/70 p-3"
-                  >
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
-                          call.status === "missed"
-                            ? "bg-rose-100 text-rose-600"
-                            : "bg-blue-100 text-blue-700"
-                        }`}
-                      >
-                        {call.status === "missed" ? (
-                          <PhoneMissed className="h-4 w-4" />
-                        ) : call.kind === "group" ? (
-                          <Users className="h-4 w-4" />
-                        ) : call.kind === "video" ? (
-                          <Video className="h-4 w-4" />
-                        ) : (
-                          <PhoneIncoming className="h-4 w-4" />
-                        )}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate text-[13px] font-semibold text-slate-900">
-                          {call.title}
-                        </p>
-                        <p className="text-[11px] text-slate-500">
-                          {call.kind.toUpperCase()} •{" "}
-                          {call.status === "missed"
-                            ? "Missed"
-                            : formatCallDuration(call.durationSeconds)}{" "}
-                          • {formatShortTime(call.startedAt)}
-                        </p>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        startCall({
-                          kind: call.kind,
-                          title: call.title,
-                          conversationId: call.conversationId,
-                          participantIds: call.participantIds,
-                        })
-                      }
-                      title="Call again"
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-blue-200 bg-white text-blue-600 hover:bg-blue-50"
-                    >
-                      {call.kind === "video" || call.kind === "group" ? (
-                        <Video className="h-3.5 w-3.5" />
-                      ) : (
-                        <Phone className="h-3.5 w-3.5" />
-                      )}
-                    </button>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
+          {/* Recent Call History with Filters & Search */}
+          <CallHistoryPanel
+            callHistory={state.callHistory ?? []}
+            onRedial={(opts) => startCall(opts)}
+          />
         </aside>
       </main>
     </div>
