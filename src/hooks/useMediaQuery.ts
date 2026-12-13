@@ -31,3 +31,13 @@ export function useMediaQuery(query: string, defaultMatches = false): boolean {
 
   return matches;
 }
+
+/** Convenience wrapper matching viewports below Tailwind `md` (768px). */
+export function useIsMobile(): boolean {
+  return useMediaQuery("(max-width: 767px)", false);
+}
+
+/** Respects user OS motion preference for calm animations. */
+export function usePrefersReducedMotion(): boolean {
+  return useMediaQuery("(prefers-reduced-motion: reduce)", false);
+}
