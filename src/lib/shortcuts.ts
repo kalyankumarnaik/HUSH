@@ -44,3 +44,25 @@ export const HUSH_SHORTCUTS: ShortcutDefinition[] = [
     description: "Dismiss open dialog or side drawer",
   },
 ];
+
+export function formatShortcutLabel(
+  shortcut: Pick<ShortcutDefinition, "key" | "mod" | "shift">,
+  isMac = false
+): string {
+  const parts: string[] = [];
+  if (shortcut.mod) {
+    parts.push(isMac ? "⌘" : "Ctrl");
+  }
+  if (shortcut.shift) {
+    parts.push("Shift");
+  }
+  parts.push(shortcut.key);
+  return parts.join(isMac ? "" : "+");
+}
+
+export function isEditableElementTag(tagName?: string | null, isContentEditable = false): boolean {
+  if (isContentEditable) return true;
+  if (!tagName) return false;
+  const upper = tagName.toUpperCase();
+  return upper === "INPUT" || upper === "TEXTAREA" || upper === "SELECT";
+}
