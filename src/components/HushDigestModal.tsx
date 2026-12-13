@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { ReadDotsBadge } from "@/components/ReadDotsBadge";
 import { useHush } from "@/context/HushContext";
+import { useEscapeKey } from "@/hooks/useEscapeKey";
 import { buildHushDigest } from "@/lib/digest";
 import { formatShortTime } from "@/lib/formatters";
 import type { Conversation, Message } from "@/types/hush";
@@ -30,6 +31,8 @@ export function HushDigestModal({
   onClose,
 }: HushDigestModalProps) {
   const { state, markConversationRead, toggleTaskItem } = useHush();
+
+  useEscapeKey(open, onClose);
 
   const digest = useMemo(
     () => buildHushDigest(conversation, messages, state.participants),
