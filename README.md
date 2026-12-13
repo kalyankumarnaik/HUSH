@@ -3,6 +3,12 @@
   <br />
   <h3>Calm, Privacy-First Messaging, Calls & Focus Workspace</h3>
   <p>Built with Next.js App Router, React 19, TypeScript, Tailwind CSS, Framer Motion, and Lucide Icons.</p>
+  <p>
+    <a href="https://github.com/kalyankumarnaik/HUSH/actions/workflows/ci.yml"><img src="https://github.com/kalyankumarnaik/HUSH/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+    <img src="https://img.shields.io/badge/TypeScript-5.x-2563EB?logo=typescript&logoColor=white" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/Next.js-15-0F172A?logo=nextdotjs&logoColor=white" alt="Next.js" />
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-10B981" alt="MIT License" /></a>
+  </p>
 </div>
 
 ---
@@ -111,6 +117,19 @@ You can create a brand-new account on the **Create Account** tab, or click **Con
 | `POST` | `/api/digest` | Generate structured Hush Digest summary |
 | `GET` | `/api/events` | Server-Sent Events (SSE) realtime stream |
 | `GET` | `/api/health` | Service health and cipher metadata |
+| `GET` | `/api/ping` | Lightweight latency probe |
+| `GET` | `/api/status` | Service readiness and feature availability |
+| `GET` | `/api/version` | Application version, theme, and cipher suite |
+
+---
+
+## Documentation
+
+- [Architecture Guide](./docs/ARCHITECTURE.md) — Layout, state, and local-first sync model
+- [Privacy Model](./docs/PRIVACY_MODEL.md) — Focus modes, per-contact overrides, ephemeral rooms, and fingerprints
+- [Shortcuts & Slash Commands](./docs/SHORTCUTS.md) — Keyboard shortcuts and `/poll`, `/split`, `/task` reference
+- [Contributing Guide](./CONTRIBUTING.md) — Verification workflow and atomic PR conventions
+- [Security Policy](./SECURITY.md) — Cryptography overview and vulnerability reporting
 
 ---
 
