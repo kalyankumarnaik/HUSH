@@ -1,21 +1,28 @@
 # Contributing to Hush
 
-Thank you for helping improve **Hush**.
+Thank you for helping keep **Hush** calm, fast, and privacy-first.
 
-## Development Workflow
+## Local Setup
 
-1. Create a feature branch from `main`:
-   ```bash
-   git checkout -b feat/your-change
-   ```
-2. Install dependencies and run the dev server:
-   ```bash
-   pnpm install
-   pnpm dev
-   ```
-3. Before opening a Pull Request, verify TypeScript and the production build pass:
-   ```bash
-   pnpm typecheck
-   pnpm build
-   ```
-4. Keep changes modular inside `src/components/`, `src/lib/`, and `src/app/api/`, and never commit `.hush-data/` or `.env*.local` files.
+```bash
+pnpm install
+pnpm dev
+```
+
+## Verification Before Opening a PR
+
+Run strict TypeScript checks and unit tests before committing:
+
+```bash
+pnpm run typecheck
+pnpm test
+pnpm run lint
+pnpm build
+```
+
+## Atomic Commit & PR Guidelines
+
+1. Branch from `main` using a descriptive name (`feat/...`, `fix/...`, `test/...`).
+2. Keep updates modular inside `src/components/`, `src/hooks/`, `src/lib/`, and `src/app/api/`.
+3. Never commit `.hush-data/` or `.env*.local` files.
+4. Open a Pull Request against `main` summarizing changes and observed test results.
