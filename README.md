@@ -91,6 +91,7 @@ You can create a brand-new account on the **Create Account** tab, or click **Con
 | `pnpm dev` | Start Next.js development server |
 | `pnpm build` | Create optimized production build |
 | `pnpm start` | Serve production build |
+| `pnpm test` | Run unit tests (`node --test tests/*.test.ts`) |
 | `pnpm typecheck` | Run TypeScript compiler check (`tsc --noEmit`) |
 | `pnpm lint` | Run Next.js ESLint check |
 
