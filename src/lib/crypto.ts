@@ -63,3 +63,14 @@ export function formatSafetyFingerprint(seed: string): string {
   }
   return blocks.join(" ");
 }
+
+export function isValidSafetyFingerprint(fingerprint: string): boolean {
+  const blocks = fingerprint.trim().split(/\s+/);
+  return blocks.length === 12 && blocks.every((block) => /^[0-9A-F]{4}$/.test(block));
+}
+
+export function shortKeyId(keyId: string): string {
+  const trimmed = keyId.trim();
+  if (trimmed.length <= 12) return trimmed;
+  return `${trimmed.slice(0, 6)}…${trimmed.slice(-4)}`;
+}

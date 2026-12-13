@@ -99,6 +99,20 @@ export function extractVaultData(
         }
       }
 
+      const checkMatch = line.match(/^(?:[-*]\s*)?\[( |x|X)\]\s+(.+)$/);
+      if (checkMatch) {
+        const text = checkMatch[2].trim();
+        tasks.push({
+          id: `act-${msg.id}-${tasks.length}`,
+          text: text.charAt(0).toUpperCase() + text.slice(1),
+          owner: authorName,
+          completed: checkMatch[1].toLowerCase() === "x",
+          source: "message",
+          messageId: msg.id,
+        });
+        continue;
+      }
+
       for (const pattern of ACTION_PATTERNS) {
         const match = line.match(pattern);
         if (match) {
@@ -152,8 +166,9 @@ export function extractVaultData(
       ...msg.threadReplies.flatMap((reply) => reply.content.match(URL_REGEX) ?? []),
     ];
 
-    for (const url of urlMatches) {
-      if (seenUrls.has(url)) continue;
+    for (const rawUrl of urlMatches) {
+      const url = rawUrl.replace(/[.,;:!?]+$/, "");
+      if (!url || seenUrls.has(url)) continue;
       seenUrls.add(url);
       const { title, domain } = inferLinkTitle(url);
       links.push({

@@ -1,10 +1,12 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  Check,
   CheckCircle2,
   Circle,
+  Copy,
   ExternalLink,
   Link2,
   Sparkles,
@@ -32,6 +34,7 @@ export function HushDigestModal({
 }: HushDigestModalProps) {
   const { state, markConversationRead, toggleTaskItem, toggleDigestActionItem } =
     useHush();
+  const [copied, setCopied] = useState(false);
 
   useEscapeKey(open, onClose);
 
@@ -39,6 +42,36 @@ export function HushDigestModal({
     () => buildHushDigest(conversation, messages, state.participants),
     [conversation, messages, state.participants]
   );
+
+  const handleCopyDigest = async () => {
+    const lines: string[] = [
+      `# Hush Digest — ${conversation.title}`,
+      "",
+      "## Decisions Made",
+      ...(digest.decisions.length > 0
+        ? digest.decisions.map((d) => `- ${d.text} (${d.authorName})`)
+        : ["- None"]),
+      "",
+      "## Action Items",
+      ...(digest.actionItems.length > 0
+        ? digest.actionItems.map(
+            (item) => `- [${item.completed ? "x" : " "}] ${item.text} (Owner: ${item.owner})`
+          )
+        : ["- None"]),
+      "",
+      "## Shared Links",
+      ...(digest.sharedLinks.length > 0
+        ? digest.sharedLinks.map((lnk) => `- [${lnk.title}](${lnk.url})`)
+        : ["- None"]),
+    ];
+    try {
+      await navigator.clipboard?.writeText(lines.join("\n"));
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Clipboard API unavailable in restricted contexts
+    }
+  };
 
   const handleMarkRead = () => {
     markConversationRead(conversation.id);
@@ -244,26 +277,45 @@ export function HushDigestModal({
             </div>
 
             {/* Footer */}
-            <div className="flex items-center justify-end gap-2 border-t border-slate-100 bg-slate-50 px-5 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50 px-5 py-3">
               <button
                 type="button"
-                onClick={onClose}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-1.5 text-[12.5px] font-medium text-slate-700 hover:bg-slate-100"
+                onClick={handleCopyDigest}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-[12.5px] font-medium text-slate-700 hover:border-blue-200 hover:bg-blue-50/50 hover:text-blue-700"
               >
-                Close
+                {copied ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    <span className="text-emerald-700">Copied Markdown</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    <span>Copy Digest</span>
+                  </>
+                )}
               </button>
-              {digest.unreadCount > 0 && (
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={handleMarkRead}
-                  className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-1.5 text-[12.5px] font-semibold text-white hover:bg-blue-700"
+                  onClick={onClose}
+                  className="rounded-xl border border-slate-200 bg-white px-4 py-1.5 text-[12.5px] font-medium text-slate-700 hover:bg-slate-100"
                 >
-                  <span className="flex items-center rounded-full bg-white/95 px-1.5 py-1">
-                    <ReadDotsBadge isRead={false} size="sm" />
-                  </span>
-                  <span>Mark All Read</span>
+                  Close
                 </button>
-              )}
+                {digest.unreadCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleMarkRead}
+                    className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-1.5 text-[12.5px] font-semibold text-white hover:bg-blue-700"
+                  >
+                    <span className="flex items-center rounded-full bg-white/95 px-1.5 py-1">
+                      <ReadDotsBadge isRead={false} size="sm" />
+                    </span>
+                    <span>Mark All Read</span>
+                  </button>
+                )}
+              </div>
             </div>
           </motion.div>
         </div>
