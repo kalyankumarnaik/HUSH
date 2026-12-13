@@ -4,7 +4,9 @@ import {
   buildEncryptionMeta,
   buildThreadHash,
   formatSafetyFingerprint,
+  isValidSafetyFingerprint,
   sha256Hex,
+  shortKeyId,
 } from "../src/lib/crypto.ts";
 
 test("buildEncryptionMeta produces deterministic cipher metadata", () => {
@@ -39,4 +41,16 @@ test("formatSafetyFingerprint formats 12 uppercase 4-char hex blocks", () => {
 test("sha256Hex returns 64-char hex digest", async () => {
   const digest = await sha256Hex("hush-e2ee-test");
   assert.match(digest, /^[0-9a-f]{64}$/);
+});
+
+test("isValidSafetyFingerprint validates 12-block uppercase hex fingerprints", () => {
+  const fp = formatSafetyFingerprint("dm-marcus:keys");
+  assert.equal(isValidSafetyFingerprint(fp), true);
+  assert.equal(isValidSafetyFingerprint("ABCD EF01"), false);
+  assert.equal(isValidSafetyFingerprint(fp.toLowerCase()), false);
+});
+
+test("shortKeyId abbreviates long identifiers while preserving short ids", () => {
+  assert.equal(shortKeyId("hush_1234"), "hush_1234");
+  assert.equal(shortKeyId("hush_1234567890abcd"), "hush_1…abcd");
 });
