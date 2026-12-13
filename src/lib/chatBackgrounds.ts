@@ -70,6 +70,19 @@ export const BACKGROUND_PRESETS: BackgroundPreset[] = [
   },
 ];
 
+export function isSafeCssImageUrl(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed || /["'()\\\r\n]/.test(trimmed)) {
+    return false;
+  }
+  return (
+    trimmed.startsWith("data:image/") ||
+    trimmed.startsWith("https://") ||
+    trimmed.startsWith("http://") ||
+    trimmed.startsWith("/")
+  );
+}
+
 export function resolveChatBackgroundStyle(bg?: ChatBackground): CSSProperties {
   if (!bg || bg.kind === "default") {
     return BACKGROUND_PRESETS[0].style;
@@ -80,9 +93,9 @@ export function resolveChatBackgroundStyle(bg?: ChatBackground): CSSProperties {
       BACKGROUND_PRESETS[0].style
     );
   }
-  if (bg.kind === "image" && bg.value) {
+  if (bg.kind === "image" && bg.value && isSafeCssImageUrl(bg.value)) {
     return {
-      backgroundImage: `url("${bg.value}")`,
+      backgroundImage: `url("${bg.value.trim()}")`,
       backgroundSize: "cover",
       backgroundPosition: "center",
       backgroundRepeat: "no-repeat",
