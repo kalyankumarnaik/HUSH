@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { UserAvatar } from "@/components/UserAvatar";
 import { useHush } from "@/context/HushContext";
+import { useEscapeKey } from "@/hooks/useEscapeKey";
 import { formatCountdown, formatShortTime } from "@/lib/formatters";
 import type { Conversation, FocusMode } from "@/types/hush";
 
@@ -70,6 +71,8 @@ export function Sidebar({
   const [filter, setFilter] = useState<FilterView>("all");
   const [query, setQuery] = useState("");
   const [focusMenuOpen, setFocusMenuOpen] = useState(false);
+
+  useEscapeKey(focusMenuOpen, () => setFocusMenuOpen(false));
 
   const normalizedQuery = query.trim().toLowerCase();
 

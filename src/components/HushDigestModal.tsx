@@ -32,7 +32,8 @@ export function HushDigestModal({
   messages,
   onClose,
 }: HushDigestModalProps) {
-  const { state, markConversationRead, toggleTaskItem } = useHush();
+  const { state, markConversationRead, toggleTaskItem, toggleDigestActionItem } =
+    useHush();
   const [copied, setCopied] = useState(false);
 
   useEscapeKey(open, onClose);
@@ -182,6 +183,9 @@ export function HushDigestModal({
                       const rawItemId = isCardItem
                         ? item.id.replace(`task-${item.messageId}-`, "")
                         : "";
+                      const isCompleted = isCardItem
+                        ? item.completed
+                        : (state.completedDigestActionIds ?? []).includes(item.id);
                       return (
                         <div
                           key={item.id}
@@ -189,7 +193,6 @@ export function HushDigestModal({
                         >
                           <button
                             type="button"
-                            disabled={!isCardItem}
                             onClick={() => {
                               if (isCardItem) {
                                 toggleTaskItem(
@@ -197,11 +200,14 @@ export function HushDigestModal({
                                   item.messageId,
                                   rawItemId
                                 );
+                              } else {
+                                toggleDigestActionItem(item.id);
                               }
                             }}
-                            className="mt-0.5 shrink-0 disabled:cursor-default"
+                            title={isCompleted ? "Mark incomplete" : "Mark done"}
+                            className="mt-0.5 shrink-0"
                           >
-                            {item.completed ? (
+                            {isCompleted ? (
                               <CheckCircle2 className="h-4 w-4 text-blue-600" />
                             ) : (
                               <Circle className="h-4 w-4 text-slate-400 hover:text-blue-600" />
@@ -210,7 +216,7 @@ export function HushDigestModal({
                           <div className="min-w-0 flex-1">
                             <p
                               className={`text-[13px] ${
-                                item.completed
+                                isCompleted
                                   ? "text-slate-400 line-through"
                                   : "text-slate-900"
                               }`}

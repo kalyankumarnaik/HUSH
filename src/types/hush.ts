@@ -233,6 +233,7 @@ export interface HushWorkspaceState {
   messages: Record<string, Message[]>;
   defaultChatBackground?: ChatBackground;
   callHistory?: CallRecord[];
+  completedDigestActionIds?: string[];
   lastSyncedAt: string;
 }
 
