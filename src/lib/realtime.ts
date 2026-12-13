@@ -19,6 +19,15 @@ export class HushRealtimeClient {
   private channel: BroadcastChannel | null = null;
   private eventSource: EventSource | null = null;
   private pendingTimers = new Set<number>();
+  private disposed = false;
+
+  getListenerCount(): number {
+    return this.listeners.size;
+  }
+
+  getPendingTimerCount(): number {
+    return this.pendingTimers.size;
+  }
 
   private trackTimer(timerId: number): void {
     this.pendingTimers.add(timerId);
@@ -29,6 +38,7 @@ export class HushRealtimeClient {
   }
 
   connect(): void {
+    this.disposed = false;
     if (typeof window === "undefined") return;
 
     if ("BroadcastChannel" in window && !this.channel) {
@@ -60,6 +70,7 @@ export class HushRealtimeClient {
   }
 
   disconnect(): void {
+    this.disposed = true;
     for (const t of this.pendingTimers) {
       window.clearTimeout(t);
     }
@@ -112,7 +123,7 @@ export class HushRealtimeClient {
     participants: Record<string, Participant>;
     currentUserId: string;
   }): void {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || this.disposed) return;
     const { conversation, userMessage, participants, currentUserId } = params;
     if (userMessage.status === "scheduled") return;
     if (conversation.roomStatus === "expired") return;
@@ -221,7 +232,7 @@ export class HushRealtimeClient {
     participants: Record<string, Participant>;
     currentUserId: string;
   }): void {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || this.disposed) return;
     const { conversation, parentMessage, participants, currentUserId } = params;
     const peerIds = conversation.participantIds.filter((id) => id !== currentUserId);
     const responderId = peerIds[0];
