@@ -166,8 +166,9 @@ export function extractVaultData(
       ...msg.threadReplies.flatMap((reply) => reply.content.match(URL_REGEX) ?? []),
     ];
 
-    for (const url of urlMatches) {
-      if (seenUrls.has(url)) continue;
+    for (const rawUrl of urlMatches) {
+      const url = rawUrl.replace(/[.,;:!?]+$/, "");
+      if (!url || seenUrls.has(url)) continue;
       seenUrls.add(url);
       const { title, domain } = inferLinkTitle(url);
       links.push({
