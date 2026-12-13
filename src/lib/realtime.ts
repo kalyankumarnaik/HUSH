@@ -18,7 +18,15 @@ export class HushRealtimeClient {
   private listeners = new Set<Listener>();
   private channel: BroadcastChannel | null = null;
   private eventSource: EventSource | null = null;
-  private pendingTimers: number[] = [];
+  private pendingTimers = new Set<number>();
+
+  private trackTimer(timerId: number): void {
+    this.pendingTimers.add(timerId);
+  }
+
+  private clearTrackedTimer(timerId: number): void {
+    this.pendingTimers.delete(timerId);
+  }
 
   connect(): void {
     if (typeof window === "undefined") return;
@@ -55,7 +63,7 @@ export class HushRealtimeClient {
     for (const t of this.pendingTimers) {
       window.clearTimeout(t);
     }
-    this.pendingTimers = [];
+    this.pendingTimers.clear();
     this.channel?.close();
     this.channel = null;
     this.eventSource?.close();
@@ -71,7 +79,11 @@ export class HushRealtimeClient {
 
   emit(event: RealtimeEvent, broadcast = true): void {
     for (const listener of this.listeners) {
-      listener(event);
+      try {
+        listener(event);
+      } catch {
+        // Isolate subscriber exceptions so other listeners still receive events
+      }
     }
     if (broadcast && this.channel) {
       try {
@@ -119,27 +131,30 @@ export class HushRealtimeClient {
 
     if (conversation.privacy.sendReadReceipts) {
       const readTimer = window.setTimeout(() => {
+        this.clearTrackedTimer(readTimer);
         this.emit({
           type: "read:receipt",
           conversationId: conversation.id,
           readerId: responderId,
         });
       }, 650);
-      this.pendingTimers.push(readTimer);
+      this.trackTimer(readTimer);
     }
 
     if (showTyping) {
       const typingTimer = window.setTimeout(() => {
+        this.clearTrackedTimer(typingTimer);
         this.emit({
           type: "typing:update",
           conversationId: conversation.id,
           participantIds: [responderId],
         });
       }, 450);
-      this.pendingTimers.push(typingTimer);
+      this.trackTimer(typingTimer);
     }
 
     const replyTimer = window.setTimeout(() => {
+      this.clearTrackedTimer(replyTimer);
       if (showTyping) {
         this.emit({
           type: "typing:update",
@@ -197,7 +212,7 @@ export class HushRealtimeClient {
       });
     }, baseDelay + 900);
 
-    this.pendingTimers.push(replyTimer);
+    this.trackTimer(replyTimer);
   }
 
   scheduleSimulatedThreadReply(params: {
@@ -213,6 +228,7 @@ export class HushRealtimeClient {
     if (!responderId || !participants[responderId]) return;
 
     const timer = window.setTimeout(() => {
+      this.clearTrackedTimer(timer);
       const createdAt = new Date().toISOString();
       const content = "Good call keeping this in the sub-thread — logged for async review.";
       this.emit({
@@ -229,7 +245,7 @@ export class HushRealtimeClient {
         },
       });
     }, 1500);
-    this.pendingTimers.push(timer);
+    this.trackTimer(timer);
   }
 }
 
