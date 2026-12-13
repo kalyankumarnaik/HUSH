@@ -46,3 +46,26 @@ export function getPrivacyPreset(id: PrivacyPresetId): PrivacySettings {
   const found = PRIVACY_PRESETS.find((preset) => preset.id === id);
   return { ...(found ?? PRIVACY_PRESETS[0]).settings };
 }
+
+export function mergePrivacySettings(
+  base: PrivacySettings,
+  overrides: Partial<PrivacySettings>
+): PrivacySettings {
+  return {
+    shareOnlinePresence: overrides.shareOnlinePresence ?? base.shareOnlinePresence,
+    sendTypingIndicators: overrides.sendTypingIndicators ?? base.sendTypingIndicators,
+    sendReadReceipts: overrides.sendReadReceipts ?? base.sendReadReceipts,
+  };
+}
+
+export function summarizePrivacyLevel(settings: PrivacySettings): PrivacyPresetId {
+  const enabledCount = [
+    settings.shareOnlinePresence,
+    settings.sendTypingIndicators,
+    settings.sendReadReceipts,
+  ].filter(Boolean).length;
+
+  if (enabledCount === 0) return "stealth";
+  if (enabledCount === 3) return "open";
+  return "balanced";
+}
