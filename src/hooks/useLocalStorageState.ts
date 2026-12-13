@@ -22,7 +22,23 @@ export function useLocalStorageState<T>(
     } catch {
       // Ignore malformed stored payloads or restricted storage access
     }
-  }, [key]);
+
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key !== key) return;
+      if (event.newValue === null) {
+        setValue(initialValue);
+        return;
+      }
+      try {
+        setValue(JSON.parse(event.newValue) as T);
+      } catch {
+        // Ignore non-JSON values written externally
+      }
+    };
+
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, [initialValue, key]);
 
   const updateValue = useCallback(
     (next: T | ((prev: T) => T)) => {
