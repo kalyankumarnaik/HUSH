@@ -37,3 +37,36 @@ export function rankSearchCandidates<T>(
     .sort((a, b) => b.score - a.score || a.idx - b.idx)
     .map((entry) => entry.item);
 }
+
+/**
+ * Splits `text` into plain and matched segments for safe highlight rendering.
+ */
+export function highlightQuerySegments(text: string, query: string): SearchSegment[] {
+  const needle = query.trim();
+  if (!needle || !text) {
+    return text ? [{ text, match: false }] : [];
+  }
+
+  const lowerText = text.toLowerCase();
+  const lowerNeedle = needle.toLowerCase();
+  const segments: SearchSegment[] = [];
+  let cursor = 0;
+
+  while (cursor < text.length) {
+    const matchIndex = lowerText.indexOf(lowerNeedle, cursor);
+    if (matchIndex === -1) {
+      segments.push({ text: text.slice(cursor), match: false });
+      break;
+    }
+    if (matchIndex > cursor) {
+      segments.push({ text: text.slice(cursor, matchIndex), match: false });
+    }
+    segments.push({
+      text: text.slice(matchIndex, matchIndex + needle.length),
+      match: true,
+    });
+    cursor = matchIndex + needle.length;
+  }
+
+  return segments;
+}
